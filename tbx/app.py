@@ -690,6 +690,12 @@ class App(tk.Tk):
         elif kind == "choice":
             Segmented(row.right, tokens, s.get(key, default),
                       lambda v: (s.__setitem__(key, v), self.widgets_changed(False))).pack()
+        elif kind == "adapter":
+            choices = [("", "Automatic")]
+            choices.extend((gpu["name"], gpu["name"]) for gpu in self.preview.gpu_adapters())
+            value = s.get(key) or default
+            Dropdown(row.right, choices, value,
+                     lambda v: (s.__setitem__(key, v), self.widgets_changed())).pack()
         elif kind == "int":
             e = entry(row.right, str(s.get(key, default)), width=8)
 
@@ -1191,7 +1197,7 @@ def widget_detail(w):
         return s.get("format", "")
     if t == themes.GPU:
         label = s.get("label", "auto")
-        return "auto name" if label == "auto" else label
+        return (s.get("adapter") or "auto name") if label == "auto" else label
     if t == themes.REMOTE:
         metric = s.get("metric", "gpu")
         part = {"cpu": "CPU", "ram": "RAM"}.get(metric) or "GPU %d" % (int(s.get("gpu", 0) or 0) + 1)

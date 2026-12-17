@@ -13,7 +13,8 @@ plugs into TopBar through its `extensions` folder, a settings app, and an instal
   acrylic backdrops, rounded "pill" groups and a left / center / right layout — all applied live.
 - **Arrange** your pills by dragging them between the left, center and right of the bar.
 - **Clock panel**: click the clock for a calendar with a stopwatch, timer and alarm.
-- **Usage widgets**: CPU graph with an adjustable rate, RAM in GB, and a GPU load bar with optional VRAM.
+- **Usage widgets**: CPU graph with an adjustable rate, RAM in GB, and GPU load bars with optional VRAM.
+  Choose a GPU for each load bar in Settings → Widgets.
 - **Click any usage pill** to see the processes using the most CPU, memory or GPU.
 - **Your other PCs on the bar**: every PC running Top Bar Revolution on your LAN shares its CPU, RAM and
   GPU usage and shows the others' — they find each other automatically (UDP broadcast, port 51736).

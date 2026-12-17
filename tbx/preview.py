@@ -41,13 +41,31 @@ class BarPreview:
     # -- resources ---------------------------------------------------------
 
     def gpu_info(self):
-        if not hasattr(self, "_gpu"):
-            try:
-                with open(os.path.join(APP_DIR, "gpu.json"), encoding="utf-8") as fh:
+        path = os.path.join(APP_DIR, "gpu.json")
+        try:
+            stat = os.stat(path)
+            stamp = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+            if stamp != getattr(self, "_gpu_stamp", None):
+                with open(path, encoding="utf-8") as fh:
                     self._gpu = json.load(fh)
-            except (OSError, ValueError):
-                self._gpu = {}
-        return self._gpu
+                self._gpu_stamp = stamp
+            return self._gpu
+        except (OSError, ValueError):
+            return {}
+
+    def gpu_adapters(self):
+        info = self.gpu_info()
+        return info.get("adapters", [info] if info.get("name") else [])
+
+    def gpu_for(self, wanted):
+        if not wanted:
+            return self.gpu_info()
+        # Older configs can contain a partial adapter name. Exact names from
+        # the picker take priority, as they do in the engine.
+        wanted = str(wanted).lower()
+        adapters = self.gpu_adapters()
+        return (next((a for a in adapters if a["name"].lower() == wanted), None)
+                or next((a for a in adapters if wanted in a["name"].lower()), {}))
 
     def font_for(self, x, scale):
         f = x.get("font", {})
@@ -127,16 +145,15 @@ class BarPreview:
             return size
         if t == themes.REMOTE:
             return self.remote(cv, w, x, cy, draw, f, scale, solid)
-        if t == "TopBarExtras.Widgets.GPUUsage":
-            # The preview can't run DXGI; the widget leaves its detection in
-            # gpu.json. The load shown is illustrative.
-            info = self.gpu_info()
+        if t == themes.GPU:
+            # Adapter names and VRAM come from the engine; load is illustrative.
+            info = self.gpu_for(s.get("adapter"))
             label = s.get("label", "auto")
             name = (info.get("short") or "GPU") if label == "auto" else str(label)
             vram = float(info.get("vram_gb", 0) or 0)
             return self.meter(cv, s, x, cy, draw, f, scale, solid, name,
                               with_vram(s, s.get("format", "{percent:0}%")),
-                              {"percent": 23.0, "vram_used": 2.8, "vram_total": vram},
+                              {"percent": 23.0, "vram_used": min(2.8, vram), "vram_total": vram},
                               {"percent": 100.0, "vram_used": vram, "vram_total": vram})
         if t == "TopBar.Widgets.RAMUsageBar":
             wd = int(s.get("width", 60) or 60) * scale

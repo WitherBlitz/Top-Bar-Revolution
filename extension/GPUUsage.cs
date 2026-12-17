@@ -19,12 +19,11 @@
 //   "background-color"  track                                   (#33BBBBBB)
 //   "width", "height", "radius"   bar size                      (60, 10, 2)
 //   "interval"          milliseconds between samples            (1000)
-//   "adapter"           part of a name, to pick one GPU of several
+//   "adapter"           GPU name (also accepts a partial name), or "" for automatic
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -79,7 +78,6 @@ namespace TopBarExtras.Widgets
             Sample(out unused);                 // prime the previous samples
             widest = Meter.Widest(Compose(100, vramTotal));
             meter.Show(Compose(0, 0), 0, widest);
-            Publish(a);
 
             timer = new Timer(Math.Max(250, Cfg.Num(s, "interval", 1000)));
             timer.AutoReset = false;            // never let a slow tick overlap the next
@@ -144,22 +142,6 @@ namespace TopBarExtras.Widgets
             v["vram_total"] = vramTotal;
             return Cfg.Compose(format, v);
         }
-
-        // The settings app's preview can't run DXGI; leave it the detected name.
-        private static void Publish(GpuAdapter a)
-        {
-            if (a == null) return;
-            try
-            {
-                JObject j = new JObject();
-                j["name"] = a.Name;
-                j["short"] = GpuAdapter.Short(a.Name);
-                j["vram_gb"] = Math.Round(a.DedicatedBytes / GB, 1);
-                File.WriteAllText(Path.Combine(Environment.GetFolderPath(
-                    Environment.SpecialFolder.ApplicationData), @"TopBar\gpu.json"), j.ToString());
-            }
-            catch (Exception) { }
-        }
     }
 }
 
@@ -182,20 +164,41 @@ namespace TopBarExtras
         // could leave the bar reading 0% forever.
         public static GpuAdapter Pick(string wanted)
         {
+            List<GpuAdapter> all = Ranked();
+            if (wanted.Length == 0) return all.FirstOrDefault();
+            return all.FirstOrDefault(a => string.Equals(a.Name, wanted, StringComparison.OrdinalIgnoreCase))
+                ?? all.FirstOrDefault(a => a.Name.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        private static List<GpuAdapter> Ranked()
+        {
             List<GpuAdapter> all = Enumerate();
             HashSet<string> counted = CounterLuids();
-            GpuAdapter best = null;
-            foreach (GpuAdapter a in all)
+            return all.OrderByDescending(a => counted.Contains(a.Luid.ToUpperInvariant()))
+                .ThenByDescending(a => a.DedicatedBytes).ToList();
+        }
+
+        // Settings uses the same adapter names and preference order as the widgets.
+        public static void Publish(string path)
+        {
+            List<GpuAdapter> adapters = Ranked();
+            GpuAdapter automatic = adapters.FirstOrDefault();
+            JObject info = automatic == null ? new JObject() : automatic.Describe();
+            info["adapters"] = new JArray(adapters
+                .GroupBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First().Describe()));
+            try { Lan.WriteAtomic(path, info.ToString()); }
+            catch (Exception ex) { Host.Log("couldn't publish GPU adapters: " + ex.Message); }
+        }
+
+        private JObject Describe()
+        {
+            return new JObject
             {
-                if (wanted.Length > 0 && a.Name.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) < 0)
-                    continue;
-                bool live = counted.Contains(a.Luid.ToUpperInvariant());
-                bool bestLive = best != null && counted.Contains(best.Luid.ToUpperInvariant());
-                if (best == null || (live && !bestLive)
-                    || (live == bestLive && a.DedicatedBytes > best.DedicatedBytes))
-                    best = a;
-            }
-            return best;
+                { "name", Name },
+                { "short", Short(Name) },
+                { "vram_gb", Math.Round(DedicatedBytes / (1024.0 * 1024 * 1024), 1) }
+            };
         }
 
         // Every real GPU, once each, in DXGI's order (the primary first): the

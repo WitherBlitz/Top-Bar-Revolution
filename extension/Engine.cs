@@ -242,6 +242,7 @@ namespace TopBarExtras
                 attached = true;
                 EnsureMenu();
                 StartWatcher();
+                GpuAdapter.Publish(Path.Combine(topBarDir, "gpu.json"));
                 Log("engine attached");
             }
             // SetupWidgets is mid-flight: the rest of the strip isn't built yet.
