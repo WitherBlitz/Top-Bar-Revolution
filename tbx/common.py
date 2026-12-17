@@ -36,7 +36,7 @@ def resource(name):
     return None
 
 # ----------------------------------------------------------- widget schema ---
-# Field types: bool, int, text, color, path, file, choice ([(value, label)])
+# Field types: bool, int, text, color, path, file, choice ([(value, label)]), adapter
 # Defaults mirror the ones baked into TopBar.exe.
 
 NAMES = {
@@ -124,6 +124,7 @@ SCHEMA = {
         ("radius", "int", 2, "Corner radius"),
     ],
     "TopBarExtras.Widgets.GPUUsage": [
+        ("adapter", "adapter", "", "GPU"),
         ("label", "text", "auto", "Name"),
         ("format", "text", "{percent:0}%", "Format"),
         ("vram", "bool", False, "Show VRAM"),
