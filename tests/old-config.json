@@ -1,0 +1,37 @@
+{
+  "config-version": 1,
+  "settings": { "use-blur": true, "color": { "red": 0, "green": 0, "blue": 0, "alpha": 100 }, "current-window": { "color": "#D6D6D6" } },
+  "widgets": [
+    { "type": "TopBarExtras.Widgets.Engine", "settings": {} },
+    { "type": "TopBarExtras.Widgets.Group", "settings": { "align": "left" } },
+    { "type": "TopBar.Widgets.CustomText", "settings": { "color": "#D6D6D6", "text": "RAM: " } },
+    { "type": "TopBarExtras.Widgets.RAMUsage", "settings": { "color": "#D6D6D6", "format": "{used:0.0}/{total:0} GB", "interval": 1000 } },
+    { "type": "TopBar.Widgets.RAMUsageBar", "settings": { "color": "#D6D6D6", "background-color": "#33FFFFFF", "width": 60, "height": 10, "radius": 3 } },
+    { "type": "TopBar.Widgets.LineSpacer", "settings": { "color": "#4deff0f1", "width": 1, "height": 10 } },
+    { "type": "TopBar.Widgets.CustomText", "settings": { "color": "#D6D6D6", "text": "My CPU " } },
+    { "type": "TopBarExtras.Widgets.CPULoad", "settings": { "color": "#D6D6D6", "line-width": 5, "radius": 3, "interval": 3000 } },
+    { "type": "TopBar.Widgets.LineSpacer", "settings": {} },
+    { "type": "TopBarExtras.Widgets.GPUUsage", "settings": { "label": "auto", "format": "{percent:0}%", "color": "#D6D6D6", "bar-color": "#D6D6D6", "background-color": "#33FFFFFF", "value-position": "before", "adapter": "NVIDIA GeForce RTX 5070 Ti" } },
+    { "type": "TopBarExtras.Widgets.GPUUsage", "settings": { "label": "auto", "format": "{percent:0}%", "vram": false, "bar": true, "color": "#BBBBBB", "bar-color": "#FFFFFF", "background-color": "#33BBBBBB", "adapter": "NVIDIA GeForce GTX 1080" } },
+    { "type": "TopBar.Widgets.LineSpacer", "settings": {} },
+    { "type": "TopBarExtras.Widgets.RemoteStat", "settings": { "pc": "OTHER-PC", "metric": "gpu", "gpu": 0, "gpu-name": "Intel(R) Graphics", "label": "auto", "format": "{percent:0}%", "offline": "wake", "color": "#D6D6D6", "bar-color": "#D6D6D6", "background-color": "#33FFFFFF" } },
+    { "type": "TopBarExtras.Widgets.Group", "settings": { "align": "center" } },
+    { "type": "TopBar.Widgets.Clock", "settings": { "date": true, "seconds": true, "text-color": "#D6D6D6" } },
+    { "type": "TopBarExtras.Widgets.Group", "settings": { "align": "right" } },
+    { "type": "TopBarExtras.Widgets.RemoteStat", "settings": { "pc": "OTHER-PC", "metric": "cpu", "label": "auto", "format": "{percent:0}%", "offline": "wake", "color": "#D6D6D6", "bar-color": "#D6D6D6", "background-color": "#33FFFFFF" } },
+    { "type": "TopBar.Widgets.LineSpacer", "settings": {} },
+    { "type": "TopBar.Widgets.Shortcut", "settings": { "command": "C:\\Windows\\System32\\Taskmgr.exe", "title": "Task Manager", "icon": "" } },
+    { "type": "TopBar.Widgets.Shortcut", "settings": { "command": "C:\\Windows\\explorer.exe", "title": "Files" } }
+  ],
+  "extras": {
+    "font": { "family": "JetBrains Mono", "size": 11, "weight": "" },
+    "height": 28,
+    "title": { "show": false },
+    "backdrop": { "mode": "clear", "tint": "#101010", "opacity": 0 },
+    "layout": "split",
+    "pills": { "enabled": true, "fill": "#B3161616", "border": "#1FFFFFFF", "radius": 99, "height": 22, "padding": 12, "gap": 8, "spacing": 12, "edge": 6 },
+    "theme": "pills",
+    "clock-panel": { "enabled": true, "week-starts": "sunday" },
+    "lan": { "share": false, "listen": true, "auto-add": true, "name": "", "known": ["OTHER-PC"] }
+  }
+}
